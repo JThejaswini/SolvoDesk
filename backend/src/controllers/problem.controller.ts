@@ -1,0 +1,112 @@
+import { Response } from "express";
+import { prisma } from "../lib/prisma";
+import { AppError } from "../lib/errors";
+import { AuthRequest } from "../middleware/auth";
+import {
+  createProblemSchema,
+  updateProblemSchema,
+} from "../schemas/problem.schema";
+
+const include = { tags: { include: { tag: true } } };
+
+// Turns [{ tag: { name: "DFS" } }] into ["DFS"]
+function formatProblem(p: any) {
+  const { tags, ...rest } = p;
+  return { ...rest, tags: tags.map((pt: any) => pt.tag.name) };
+}
+
+// For each tag name: reuse the user's tag if it exists, otherwise create it
+function tagLinks(userId: string, names: string[]) {
+  const unique = [...new Set(names)];
+  return unique.map((name) => ({
+    tag: {
+      connectOrCreate: {
+        where: { userId_name: { userId, name } },
+        create: { userId, name },
+      },
+    },
+  }));
+}
+
+export async function createProblem(req: AuthRequest, res: Response) {
+  const userId = req.userId!;
+  const { tags, solvedAt, ...data } = createProblemSchema.parse(req.body);
+  
+  const problem = await prisma.problem.create({
+    data: {
+      ...data,
+      userId,
+      solvedAt: data.solved ? solvedAt ?? new Date() : null,
+      tags: { create: tagLinks(userId, tags) },
+    },
+    include,
+  });
+
+  res.status(201).json({ problem: formatProblem(problem) });
+}
+
+export async function listProblems(req: AuthRequest, res: Response) {
+  const problems = await prisma.problem.findMany({
+    where: { userId: req.userId },
+    include,
+    orderBy: { createdAt: "desc" },
+  });
+  res.json({ problems: problems.map(formatProblem) });
+}
+
+export async function getProblem(req: AuthRequest, res: Response) {
+  const id = req.params.id as string;
+  const problem = await prisma.problem.findFirst({
+    where: { id, userId: req.userId },
+    include,
+  });
+  if (!problem) throw new AppError(404, "Problem not found");
+  res.json({ problem: formatProblem(problem) });
+}
+
+export async function updateProblem(req: AuthRequest, res: Response) {
+  const userId = req.userId!;
+  const id = req.params.id as string;
+  const existing = await prisma.problem.findFirst({
+    where: { id, userId },
+  });
+  if (!existing) throw new AppError(404, "Problem not found");
+
+  const { tags, solvedAt, ...data } = updateProblemSchema.parse(req.body);
+
+  // Keep solvedAt consistent with the solved flag
+  let solvedAtValue: Date | null | undefined = undefined;
+  if (data.solved === true) {
+    solvedAtValue = solvedAt ?? existing.solvedAt ?? new Date();
+  } else if (data.solved === false) {
+    solvedAtValue = null;
+  } else if (solvedAt) {
+    solvedAtValue = solvedAt;
+  }
+
+  const problem = await prisma.problem.update({
+    where: { id: existing.id },
+    data: {
+      ...data,
+      ...(solvedAtValue !== undefined && { solvedAt: solvedAtValue }),
+      // If tags were sent, replace the old set with the new one
+      ...(tags && {
+        tags: { deleteMany: {}, create: tagLinks(userId, tags) },
+      }),
+    },
+    include,
+  });
+
+  res.json({ problem: formatProblem(problem) });
+}
+
+export async function deleteProblem(req: AuthRequest, res: Response) {
+  const id = req.params.id as string;
+  const existing = await prisma.problem.findFirst({
+    where: { id, userId: req.userId },
+  });
+  if (!existing) throw new AppError(404, "Problem not found");
+
+  await prisma.problem.delete({ where: { id: existing.id } });
+  res.status(204).send();
+}
