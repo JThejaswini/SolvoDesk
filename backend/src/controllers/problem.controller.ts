@@ -6,6 +6,8 @@ import {
   createProblemSchema,
   updateProblemSchema,
 } from "../schemas/problem.schema";
+import { Prisma } from "@prisma/client";
+import { listProblemsSchema } from "../schemas/problem.schema";
 
 const include = { tags: { include: { tag: true } } };
 
@@ -46,12 +48,53 @@ export async function createProblem(req: AuthRequest, res: Response) {
 }
 
 export async function listProblems(req: AuthRequest, res: Response) {
-  const problems = await prisma.problem.findMany({
-    where: { userId: req.userId },
-    include,
-    orderBy: { createdAt: "desc" },
+  const q = listProblemsSchema.parse(req.query);
+
+  // Start with the user scope, then add a condition only for filters that were sent
+  const where: Prisma.ProblemWhereInput = {
+    userId: req.userId,
+    ...(q.search && {
+      title: { contains: q.search, mode: "insensitive" },
+    }),
+    ...(q.difficulty && { difficulty: q.difficulty }),
+    ...(q.platform && {
+      platform: { equals: q.platform, mode: "insensitive" },
+    }),
+    ...(q.solved !== undefined && { solved: q.solved }),
+    ...(q.needsRevision !== undefined && { needsRevision: q.needsRevision }),
+    ...(q.tag && {
+      tags: {
+        some: { tag: { name: { equals: q.tag, mode: "insensitive" } } },
+      },
+    }),
+  };
+
+  const orderBy: Prisma.ProblemOrderByWithRelationInput =
+    q.sort === "oldest"
+      ? { createdAt: "asc" }
+      : q.sort === "title"
+      ? { title: "asc" }
+      : q.sort === "solvedAt"
+      ? { solvedAt: { sort: "desc", nulls: "last" } }
+      : { createdAt: "desc" };
+
+  const [total, problems] = await prisma.$transaction([
+    prisma.problem.count({ where }),
+    prisma.problem.findMany({
+      where,
+      include,
+      orderBy,
+      skip: (q.page - 1) * q.limit,
+      take: q.limit,
+    }),
+  ]);
+
+  res.json({
+    problems: problems.map(formatProblem),
+    total,
+    page: q.page,
+    totalPages: Math.ceil(total / q.limit),
   });
-  res.json({ problems: problems.map(formatProblem) });
 }
 
 export async function getProblem(req: AuthRequest, res: Response) {
