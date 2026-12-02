@@ -9,12 +9,18 @@ import {
 import { Prisma } from "@prisma/client";
 import { listProblemsSchema } from "../schemas/problem.schema";
 
-const include = { tags: { include: { tag: true } } };
+export const include = {
+  tags: { include: { tag: true } },
+  _count: { select: { revisions: true } },
+};
 
-// Turns [{ tag: { name: "DFS" } }] into ["DFS"]
-function formatProblem(p: any) {
-  const { tags, ...rest } = p;
-  return { ...rest, tags: tags.map((pt: any) => pt.tag.name) };
+export function formatProblem(p: any) {
+  const { tags, _count, ...rest } = p;
+  return {
+    ...rest,
+    revisionCount: _count.revisions,
+    tags: tags.map((pt: any) => pt.tag.name),
+  };
 }
 
 // For each tag name: reuse the user's tag if it exists, otherwise create it
