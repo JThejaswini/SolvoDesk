@@ -7,6 +7,8 @@ import authRoutes from "./routes/auth.routes";
 import problemRoutes from "./routes/problem.routes";
 import { errorHandler } from "./middleware/errorHandler";
 import dashboardRoutes from "./routes/dashboard.routes";
+import aiRoutes from "./routes/ai.routes";
+
 
 const app = express();
 
@@ -29,6 +31,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/problems", problemRoutes);
 
 app.use("/api/dashboard", dashboardRoutes);
+
+app.use("/api/ai", aiRoutes);
 
 app.use(errorHandler);
 
