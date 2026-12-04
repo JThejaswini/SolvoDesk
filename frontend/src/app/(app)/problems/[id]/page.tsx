@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import ProblemForm from "@/components/ProblemForm";
 import type { Problem } from "@/lib/types";
+import RevisionLogger from "@/components/RevisionLogger";
+import type { Revision } from "@/lib/types";
 
 export default function ProblemDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -15,6 +17,11 @@ export default function ProblemDetailPage() {
   const { data: problem, isLoading, isError } = useQuery({
     queryKey: ["problem", id],
     queryFn: () => api<{ problem: Problem }>(`/problems/${id}`).then((r) => r.problem),
+  });
+
+  const { data: revisions } = useQuery({
+    queryKey: ["revisions", id],
+    queryFn: () => api<{ revisions: Revision[] }>(`/problems/${id}/revisions`).then((r) => r.revisions),
   });
 
   function refresh() {
@@ -59,6 +66,21 @@ export default function ProblemDetailPage() {
         error={error}
         onSubmit={(payload) => { setError(""); update.mutate(payload); }}
       />
+            <section className="max-w-xl space-y-3 border-t pt-6">
+        <h2 className="font-semibold">Revision</h2>
+        <RevisionLogger problemId={id} />
+        {revisions && revisions.length > 0 && (
+          <ul className="divide-y rounded border text-sm">
+            {revisions.map((r) => (
+              <li key={r.id} className="flex gap-3 p-2">
+                <span className="w-24 text-gray-600">{new Date(r.revisedAt).toLocaleDateString()}</span>
+                <span className="w-20">Confidence {r.confidence}</span>
+                <span className="text-gray-700">{r.notes}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

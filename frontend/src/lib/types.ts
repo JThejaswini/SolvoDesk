@@ -22,3 +22,10 @@ export type ProblemList = {
   page: number;
   totalPages: number;
 };
+
+export type Revision = {
+  id: string;
+  confidence: number;
+  notes: string | null;
+  revisedAt: string;
+};
