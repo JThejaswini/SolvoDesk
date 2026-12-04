@@ -29,3 +29,19 @@ export type Revision = {
   notes: string | null;
   revisedAt: string;
 };
+
+export type DashboardData = {
+  totals: {
+    total: number;
+    solved: number;
+    unsolved: number;
+    needsRevision: number;
+    dueNow: number;
+    totalRevisions: number;
+  };
+  byDifficulty: { difficulty: Difficulty; count: number }[];
+  byPlatform: { platform: string; count: number }[];
+  byTag: { name: string; count: number }[];
+  solvedOverTime: { day: string; count: number }[];
+  revisionsOverTime: { day: string; count: number }[];
+};
