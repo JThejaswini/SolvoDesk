@@ -36,10 +36,28 @@ function tagLinks(userId: string, names: string[]) {
   }));
 }
 
+// Same title on the same platform for the same user counts as a duplicate
+async function assertNotDuplicate(
+  userId: string,
+  title: string,
+  platform: string | null | undefined,
+  excludeId?: string
+) {
+  const dup = await prisma.problem.findFirst({
+    where: {
+      userId,
+      title: { equals: title, mode: "insensitive" },
+      platform: platform ? { equals: platform, mode: "insensitive" } : null,
+      ...(excludeId && { id: { not: excludeId } }),
+    },
+  });
+  if (dup) throw new AppError(409, "This problem already exists in your list");
+}
+
 export async function createProblem(req: AuthRequest, res: Response) {
   const userId = req.userId!;
   const { tags, solvedAt, ...data } = createProblemSchema.parse(req.body);
-  
+  await assertNotDuplicate(userId, data.title, data.platform);
   const problem = await prisma.problem.create({
     data: {
       ...data,
@@ -122,6 +140,15 @@ export async function updateProblem(req: AuthRequest, res: Response) {
   if (!existing) throw new AppError(404, "Problem not found");
 
   const { tags, solvedAt, ...data } = updateProblemSchema.parse(req.body);
+
+  if (data.title !== undefined || data.platform !== undefined) {
+    await assertNotDuplicate(
+      userId,
+      data.title ?? existing.title,
+      data.platform !== undefined ? data.platform : existing.platform,
+      existing.id // don't count the problem against itself
+    );
+  }
 
   // Keep solvedAt consistent with the solved flag
   let solvedAtValue: Date | null | undefined = undefined;
