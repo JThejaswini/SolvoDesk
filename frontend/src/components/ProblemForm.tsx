@@ -105,7 +105,7 @@ export default function ProblemForm({
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button disabled={loading}
-        className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50">
+        className="rounded bg-accent hover:opacity-90 px-4 py-2 text-sm text-white disabled:opacity-50">
         {loading ? "Saving..." : submitLabel}
       </button>
     </form>

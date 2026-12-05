@@ -55,9 +55,8 @@ export default function RevisionLogger({
             key={l.value}
             type="button"
             onClick={() => setConfidence(l.value)}
-            className={`rounded border px-3 py-1 text-sm ${
-              confidence === l.value ? "bg-black text-white" : "bg-white"
-            }`}
+            className={`rounded border px-3 py-1 text-sm ${confidence === l.value ? "bg-accent hover:opacity-90 text-white" : "bg-white"
+              }`}
           >
             {l.value} · {l.label}
             <span className="block text-xs opacity-70">{l.hint}</span>
@@ -75,7 +74,7 @@ export default function RevisionLogger({
         type="button"
         disabled={confidence === 0 || log.isPending}
         onClick={() => { setError(""); log.mutate(); }}
-        className="rounded bg-black px-3 py-2 text-sm text-white disabled:opacity-50"
+        className="rounded bg-accent hover:opacity-90 px-3 py-2 text-sm text-white disabled:opacity-50"
       >
         {log.isPending ? "Saving..." : "Log revision"}
       </button>

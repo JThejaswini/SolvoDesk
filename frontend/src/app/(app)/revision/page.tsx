@@ -29,7 +29,7 @@ export default function RevisionPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold">
+      <h1 className="text-2xl font-semibold tracking-tight">
         Due for revision {data && <span className="text-gray-500">({data.problems.length})</span>}
       </h1>
 
@@ -37,20 +37,20 @@ export default function RevisionPage() {
       {isError && <p className="text-sm text-red-600">{(error as Error).message}</p>}
 
       {data && data.problems.length === 0 && (
-        <p className="rounded border border-dashed p-6 text-center text-sm text-gray-600">
+        <p className="rounded border border-dashed p-6 text-center text-sm text-muted">
           Nothing due. Flag a problem with "Needs revision" or log a revision to schedule one.
         </p>
       )}
 
       <ul className="space-y-3">
         {data?.problems.map((p) => (
-          <li key={p.id} className="rounded border p-3">
+          <li key={p.id} className="rounded-md border border-line bg-surface p-3">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <Link href={`/problems/${p.id}`} className="font-medium hover:underline">
                   {p.title}
                 </Link>
-                <p className="mt-1 text-xs text-gray-600">
+                <p className="mt-1 text-xs text-muted">
                   {p.difficulty} · revised {p.revisionCount} time(s) · last: {fmt(p.lastRevisedAt)} · due: {fmt(p.nextReviewAt)}
                 </p>
               </div>
@@ -69,18 +69,18 @@ export default function RevisionPage() {
           </li>
         ))}
       </ul>
-            {upcoming.length > 0 && (
+      {upcoming.length > 0 && (
         <section className="space-y-2 pt-4">
           <h2 className="font-semibold">
             Flagged, scheduled for later <span className="text-gray-500">({upcoming.length})</span>
           </h2>
-          <ul className="divide-y rounded border text-sm">
+          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm text-sm">
             {upcoming.map((p) => (
               <li key={p.id} className="flex items-center gap-3 p-2">
                 <Link href={`/problems/${p.id}`} className="flex-1 hover:underline">
                   {p.title}
                 </Link>
-                <span className="text-xs text-gray-600">due: {fmt(p.nextReviewAt)}</span>
+                <span className="text-xs text-muted">due: {fmt(p.nextReviewAt)}</span>
               </li>
             ))}
           </ul>

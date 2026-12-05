@@ -10,21 +10,11 @@ import type { DashboardData } from "@/lib/types";
 const shortDate = (d: string) =>
   new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
-  const body = (
-    <div className="rounded border p-3">
-      <p className="text-2xl font-semibold">{value}</p>
-      <p className="text-xs text-gray-600">{label}</p>
-    </div>
-  );
-  return href ? <Link href={href}>{body}</Link> : body;
-}
-
 function ChartCard({
   title, empty, children,
 }: { title: string; empty: boolean; children: React.ReactNode }) {
   return (
-    <section className="rounded border p-4">
+    <section className="border-t border-line pt-4">
       <h2 className="mb-3 text-sm font-semibold">{title}</h2>
       {empty ? (
         <p className="py-8 text-center text-sm text-gray-500">No data yet</p>
@@ -58,16 +48,27 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-lg font-semibold">Dashboard</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
-        <Stat label="Total problems" value={totals.total} href="/problems" />
-        <Stat label="Solved" value={totals.solved} />
-        <Stat label="Unsolved" value={totals.unsolved} />
-        <Stat label="Flagged for revision" value={totals.needsRevision} />
-        <Stat label="Due now" value={totals.dueNow} href="/revision" />
-        <Stat label="Revisions logged" value={totals.totalRevisions} />
-      </div>
+      <section>
+        <p className="font-heading text-3xl tracking-tight">
+          {totals.dueNow === 0
+            ? "Nothing is due for revision today."
+            : `${totals.dueNow} ${totals.dueNow === 1 ? "problem is" : "problems are"} due for revision.`}
+        </p>
+        {totals.dueNow > 0 && (
+          <Link
+            href="/revision"
+            className="mt-4 inline-block rounded-md bg-accent px-4 py-2 text-sm text-white hover:opacity-90"
+          >
+            Start revising
+          </Link>
+        )}
+        <p className="mt-4 text-muted">
+          You have solved {totals.solved} of {totals.total} problems and logged{" "}
+          {totals.totalRevisions} revisions. {totals.needsRevision} are flagged.
+        </p>
+      </section>
 
       <div className="grid gap-4 md:grid-cols-2">
         <ChartCard title="By difficulty" empty={totals.total === 0}>
@@ -77,7 +78,7 @@ export default function DashboardPage() {
               <XAxis dataKey="name" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" fill="#111827" />
+              <Bar dataKey="count" fill="#8b5cf6" />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -89,7 +90,7 @@ export default function DashboardPage() {
               <XAxis type="number" allowDecimals={false} />
               <YAxis type="category" dataKey="name" width={100} interval={0} tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Bar dataKey="count" fill="#111827" />
+              <Bar dataKey="count" fill="#8b5cf6" />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -101,7 +102,7 @@ export default function DashboardPage() {
               <XAxis dataKey="label" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" fill="#111827" />
+              <Bar dataKey="count" fill="#8b5cf6" />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -113,13 +114,13 @@ export default function DashboardPage() {
               <XAxis dataKey="label" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" fill="#111827" />
+              <Bar dataKey="count" fill="#8b5cf6" />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
       </div>
 
-      <section className="rounded border p-4">
+      <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-sm font-semibold">By platform</h2>
         {data.byPlatform.length === 0 ? (
           <p className="text-sm text-gray-500">No data yet</p>

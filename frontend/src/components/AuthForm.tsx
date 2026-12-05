@@ -36,7 +36,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const input = "w-full rounded border border-gray-300 p-2 text-sm";
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto mt-24 max-w-sm space-y-3 p-4">
+    <form onSubmit={handleSubmit} className="mx-auto mt-24 max-w-sm space-y-3 rounded-md border border-line bg-surface p-6">
       <h1 className="text-xl font-semibold">
         {mode === "login" ? "Log in to SolvoDesk" : "Create your account"}
       </h1>
@@ -50,10 +50,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         value={password} onChange={(e) => setPassword(e.target.value)} />
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button disabled={loading}
-        className="w-full rounded bg-black p-2 text-sm text-white disabled:opacity-50">
+        className="w-full rounded bg-accent hover:opacity-90 p-2 text-sm text-white disabled:opacity-50">
         {loading ? "Please wait..." : mode === "login" ? "Log in" : "Register"}
       </button>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted">
         {mode === "login" ? (
           <>No account? <Link className="underline" href="/register">Register</Link></>
         ) : (

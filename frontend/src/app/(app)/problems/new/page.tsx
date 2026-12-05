@@ -52,10 +52,10 @@ export default function NewProblemPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-lg font-semibold">Add problem</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Add problem</h1>
 
       <div className="max-w-xl space-y-2 rounded border bg-gray-50 p-4">
-        <label className="block text-sm font-medium">Quick add with AI</label>
+        <label className="block text-sm font-medium">Describe it in a sentence</label>
         <textarea
           className="w-full rounded border border-gray-300 p-2 text-sm"
           rows={3}
@@ -69,11 +69,11 @@ export default function NewProblemPage() {
           type="button"
           disabled={parse.isPending || text.trim().length < 5}
           onClick={() => parse.mutate()}
-          className="rounded bg-black px-3 py-2 text-sm text-white disabled:opacity-50"
+          className="rounded bg-accent hover:opacity-90 px-3 py-2 text-sm text-white disabled:opacity-50"
         >
           {parse.isPending ? "Reading..." : "Fill the form"}
         </button>
-        <p className="text-xs text-gray-600">
+        <p className="text-xs text-muted">
           The AI only fills the form below. Check it, then save.
         </p>
       </div>

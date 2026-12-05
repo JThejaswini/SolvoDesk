@@ -8,6 +8,16 @@ import type { Problem } from "@/lib/types";
 import RevisionLogger from "@/components/RevisionLogger";
 import type { Revision } from "@/lib/types";
 
+function Meter({ value }: { value: number }) {
+  return (
+    <span className="inline-flex items-end gap-0.5" aria-label={`Confidence ${value} of 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={`h-3.5 w-1.5 rounded-sm ${i <= value ? "bg-accent" : "bg-line"}`} />
+      ))}
+    </span>
+  );
+}
+
 export default function ProblemDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -49,7 +59,7 @@ export default function ProblemDetailPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Edit problem</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Edit problem</h1>
         <button
           className="rounded border border-red-300 px-3 py-1 text-sm text-red-700"
           onClick={() => {
@@ -66,15 +76,15 @@ export default function ProblemDetailPage() {
         error={error}
         onSubmit={(payload) => { setError(""); update.mutate(payload); }}
       />
-            <section className="max-w-xl space-y-3 border-t pt-6">
+      <section className="max-w-xl space-y-3 border-t pt-6">
         <h2 className="font-semibold">Revision</h2>
         <RevisionLogger problemId={id} />
         {revisions && revisions.length > 0 && (
-          <ul className="divide-y rounded border text-sm">
+          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm text-sm">
             {revisions.map((r) => (
               <li key={r.id} className="flex gap-3 p-2">
-                <span className="w-24 text-gray-600">{new Date(r.revisedAt).toLocaleDateString()}</span>
-                <span className="w-20">Confidence {r.confidence}</span>
+                <span className="w-24 text-muted">{new Date(r.revisedAt).toLocaleDateString()}</span>
+                <span className="w-20"><Meter value={r.confidence} /></span>
                 <span className="text-gray-700">{r.notes}</span>
               </li>
             ))}

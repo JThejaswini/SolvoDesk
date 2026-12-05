@@ -5,12 +5,7 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { ProblemList } from "@/lib/types";
-
-const difficultyStyle: Record<string, string> = {
-  EASY: "bg-green-100 text-green-800",
-  MEDIUM: "bg-yellow-100 text-yellow-800",
-  HARD: "bg-red-100 text-red-800",
-};
+import Difficulty from "@/components/Difficulty";
 
 export default function ProblemsPage() {
   const [search, setSearch] = useState("");
@@ -49,10 +44,10 @@ export default function ProblemsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Problems {data && <span className="text-gray-500">({data.total})</span>}
         </h1>
-        <Link href="/problems/new" className="rounded bg-black px-3 py-2 text-sm text-white">
+        <Link href="/problems/new" className="rounded bg-accent hover:opacity-90 px-3 py-2 text-sm text-white">
           Add problem
         </Link>
       </div>
@@ -85,34 +80,37 @@ export default function ProblemsPage() {
       {isError && <p className="text-sm text-red-600">{(error as Error).message}</p>}
 
       {data && data.problems.length === 0 && (
-        <p className="rounded border border-dashed p-6 text-center text-sm text-gray-600">
-          No problems found. Try changing the filters, or add one.
-        </p>
+        <div className="rounded-lg border border-dashed border-violet-200 bg-white p-8 text-center">
+          <p className="text-sm text-muted">No problems match. Change the filters, or add one.</p>
+          <Link href="/problems/new"
+            className="mt-3 inline-block rounded-md bg-violet-600 px-3 py-2 text-sm text-white hover:bg-violet-700">
+            Add a problem
+          </Link>
+        </div>
       )}
 
-      <ul className="divide-y rounded border">
+      <ul className="divide-y divide-line border-y border-line">
         {data?.problems.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 p-3">
-            <span className={`rounded px-2 py-0.5 text-xs ${difficultyStyle[p.difficulty]}`}>
-              {p.difficulty}
-            </span>
+          <li key={p.id} className="flex items-baseline gap-4 py-3">
+            <div className="w-20 shrink-0">
+              <Difficulty value={p.difficulty} />
+            </div>
             <div className="min-w-0 flex-1">
-              <Link href={`/problems/${p.id}`} className="font-medium hover:underline">
+              <Link href={`/problems/${p.id}`} className="font-medium hover:text-accent">
                 {p.title}
               </Link>
-              <div className="mt-1 flex flex-wrap gap-1 text-xs text-gray-600">
-                {p.platform && <span>{p.platform}</span>}
-                {p.tags.map((t) => (
-                  <span key={t} className="rounded bg-gray-100 px-1.5 py-0.5">{t}</span>
-                ))}
-              </div>
+              <p className="mt-0.5 truncate text-sm text-muted">
+                {[p.platform, p.tags.join(", ")].filter(Boolean).join(" · ")}
+              </p>
             </div>
             {p.needsRevision && (
-              <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-800">
+              <span className="rounded bg-accent-soft px-2 py-0.5 text-xs text-accent-ink">
                 Revise
               </span>
             )}
-            <span className="text-xs text-gray-600">{p.solved ? "Solved" : "Unsolved"}</span>
+            <span className="w-20 text-right text-sm text-muted">
+              {p.solved ? "Solved" : "Not solved"}
+            </span>
           </li>
         ))}
       </ul>
