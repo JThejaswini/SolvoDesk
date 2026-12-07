@@ -20,7 +20,9 @@ export function requireAuth(
     };
     req.userId = payload.userId;
     next();
-  } catch {
+  } 
+  
+  catch {
     throw new AppError(401, "Invalid or expired token");
   }
 }

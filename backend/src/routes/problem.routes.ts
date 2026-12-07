@@ -14,12 +14,8 @@ import {
   listDue,
 } from "../controllers/revision.controller";
 
-
-
 const router = Router();
-
 router.use(requireAuth); // every route below needs a logged-in user
-
 
 router.post("/", createProblem);
 router.get("/", listProblems);
